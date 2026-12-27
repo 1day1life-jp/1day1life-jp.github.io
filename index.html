@@ -490,16 +490,11 @@ const c=await waitChoice(sd.o);
 C.push(c);saveState(state);// 選んだ瞬間に確定（リロードしても戻れない）
 // 答え合わせ
 await sleep(380);
-const mine=minePct(i,C),minor=isMinor(mine);
 const R=$('#result');
-R.className='result'+(minor?' minor':'');
-R.innerHTML=minor
-?`<div class="rh">少数派！</div><div class="rt">全国の<b>0</b>%だけが、この道を選んだ</div><div class="bar"><i></i></div>`
-:`<div class="rh">${mine>=70?'多数派':mine<50?'意見が割れた':'答え合わせ'}</div><div class="rt">全国の<b>0</b>%があなたと同じ道を選んだ</div><div class="bar"><i></i></div>`;
+R.className='result';
+R.innerHTML=`<div class="rh">あなたはこの道を選んだ</div>`;
 R.hidden=false;
-requestAnimationFrame(()=>{R.querySelector('.bar i').style.width=mine+'%';});
-await countUp(R.querySelector('b'),mine);
-minor?sfx.minor():sfx.ok();
+sfx.ok();
 await sleep(500);
 // その道の先で
 const out=sd.out[c];
@@ -570,11 +565,6 @@ cell(x-dir*3+(dir>0?0:1),fy-2,'#b13e53');
 for(let s=1;s<=3;s++){road(x+dir*s,y);y--;}
 // 分かれ道の目印
 cell(x+(dir>0?0:1),fy+1,EDGE);
-// 少数派の★
-if(isMinor(minePct(i,C))){
-const sx=Math.max(2,Math.min(36,x+dir*6)),sy=fy-1;
-cell(sx,sy,'#fff1cc');cell(sx-1,sy,'#ffcd75');cell(sx+1,sy,'#ffcd75');cell(sx,sy-1,'#ffcd75');cell(sx,sy+1,'#ffcd75');
-}
 x+=dir*3;
 }
 road(x,y);y--;road(x,y);y--;
@@ -589,17 +579,11 @@ c.fillStyle='#ffcd75';c.font='bold 40px monospace';c.textAlign='center';
 c.fillText('一日一人生',cv.width/2,52);
 c.fillStyle='#f4f4f4';c.font='26px monospace';
 c.fillText(`${d.getMonth()+1}/${d.getDate()}${D.pref}の一人`,cv.width/2,92);
-const n=sameCount(C);
-c.fillStyle='#94b0c2';c.font='22px monospace';
-c.fillText('今日、同じ人生を歩んだ人',cv.width/2,654);
-c.fillStyle='#ffcd75';c.font='bold 34px monospace';
-c.fillText(n<=1?'全国であなただけ':`全国で${fmt(n)}人`,cv.width/2,696);
 }
 function shareText(C){
-const d=dateOfKey(D.key),n=sameCount(C);
+const d=dateOfKey(D.key);
 const arrows=C.map(c=>c===0?'↖':'↗').join('');
-const mi=C.filter((_,i)=>isMinor(minePct(i,C))).length;
-return`一日一人生${d.getMonth()+1}/${d.getDate()}（${D.pref}）\n🚶${arrows}🏠\n★少数派の道${mi}つ\n同じ人生を歩んだ人：${n<=1?'全国であなただけ':`全国で${fmt(n)}人`}`;
+return`一日一人生${d.getMonth()+1}/${d.getDate()}（${D.pref}）\n🚶${arrows}🏠\nhttps://1day1life-jp.github.io/`;
 }
 /* =========================================================
 人生新聞
@@ -612,9 +596,8 @@ const headline=`${H[1]}、${H[3]}、${H[4]}一生`;
 const sub=`${D.pref}・${D.name}さん${H[0]}、${H[2]}た。`;
 const body=C.map((c,i)=>stageData(i,D).out[c].t).join('')+`最期の日、${personsOf(C).length}人の声が「ありがとう」と重なった。`;
 const edition=Math.max(1,Math.round((d-new Date(2026,3,1))/864e5)+1);
-const n=sameCount(C);
-const ans=C.map((c,i)=>{const sd=stageData(i,D),m=minePct(i,C);
-return`<li><span class="no">第${['一','二','三','四','五'][i]}</span><span class="ch">${sd.o[c]}${isMinor(m)?' <span class="mi">★少数派</span>':''}</span><span class="p">${m}%</span></li>`;}).join('');
+const ans=C.map((c,i)=>{const sd=stageData(i,D);
+return`<li><span class="no">第${['一','二','三','四','五'][i]}</span><span class="ch">${sd.o[c]}</span></li>`;}).join('');
 const tk=keyOf(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1));
 const T=makeDay(tk);
 const tFirst=stageData(0,T).o[0];
@@ -624,13 +607,8 @@ $('#s-paper').innerHTML=`
 <div class="headline">${headline}</div>
 <div class="subhead">${sub}</div>
 <div class="prow"><canvas id="portrait" width="32" height="40"></canvas><p class="article">${body}</p></div>
-<div class="sec same">
-<div class="lb">今日、あなたと全く同じ人生を歩んだ人</div>
-<div class="n" id="sameN">${n<=1?'あなただけ':'<span id="sameNum">0</span><small> 人</small>'}</div>
-<div class="cm">${n<=1?'この道をたどったのは、全国であなた一人。':'全国のどこかに、あなたと同じ道を選んだ人がいる。'}</div>
-</div>
 <div class="sec"><h2>分かれ道の答え合わせ</h2><ul class="ans">${ans}</ul>
-<p class="article" style="font-size:11px;margin-top:4px">％は全国で同じ道を選んだ人の割合</p></div>
+</div>
 <div class="sec sharebox"><h2 style="text-align:left">シェア用まとめ</h2>
 <canvas id="road"></canvas>
 <div id="shareText"></div>
@@ -653,7 +631,6 @@ pc.fillStyle='#ffe6ad';pc.fillRect(0,0,32,40);pc.fillStyle='#f4d29c';pc.fillRect
 const col={h:'#c2c3c7',s:'#f4c89a',e:'#1a1c2c',c:D.me.shirt,p:'#333c57',k:'#1a1c2c'};
 SPR.forEach((row,j)=>{for(let i=0;i<8;i++){const ch=row[i];if(ch!=='.'){pc.fillStyle=col[ch];pc.fillRect(12+i,10+j,1,1);}}});
 // 数字
-if($('#sameNum'))countUp($('#sameNum'),n,1400);
 // シェア
 drawRoad($('#road'),C);
 const txt=shareText(C);$('#shareText').textContent=txt;
