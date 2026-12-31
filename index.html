@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1a1c2c">
-<title>一日一人生</title>
+<title>全員同じ人生</title>
 <style>
 :root{
 --bg:#1a1c2c;--ink:#f4f4f4;--dim:#94b0c2;--acc:#ffcd75;--red:#b13e53;
@@ -115,12 +115,12 @@ box-shadow:0 0 0 3px var(--ink),0 0 0 6px #000,inset -5px -5px 0 rgba(0,0,0,.35)
 <div id="app">
 <!-- ステージ（タイトル・プレイ共通のドット絵窓） -->
 <div id="top">
-<div class="hud"><span id="hudL">一日一人生</span><span class="dots" id="dots"></span></div>
+<div class="hud"><span id="hudL">全員同じ人生</span><span class="dots" id="dots"></span></div>
 <div class="stagewrap"><canvas id="scene" width="128" height="80"></canvas></div>
 </div>
 <!-- タイトル -->
 <section id="s-title" class="title">
-<div class="logo">一日一人生</div>
+<div class="logo">全員同じ人生</div>
 <div class="today" id="todayLbl"></div>
 <p class="tag">今日みんなで、同じ一人を生きる。<br>分かれ道で、あなたはどっちへ？</p>
 <button class="btn gold" id="startBtn">はじめる ▶</button>
@@ -576,14 +576,14 @@ cell(hx+1,y,'#5d3a1a');
 // 文字
 const d=dateOfKey(D.key);
 c.fillStyle='#ffcd75';c.font='bold 40px monospace';c.textAlign='center';
-c.fillText('一日一人生',cv.width/2,52);
+c.fillText('全員同じ人生',cv.width/2,52);
 c.fillStyle='#f4f4f4';c.font='26px monospace';
 c.fillText(`${d.getMonth()+1}/${d.getDate()}${D.pref}の一人`,cv.width/2,92);
 }
 function shareText(C){
 const d=dateOfKey(D.key);
 const arrows=C.map(c=>c===0?'↖':'↗').join('');
-return`一日一人生${d.getMonth()+1}/${d.getDate()}（${D.pref}）\n🚶${arrows}🏠\nhttps://1day1life-jp.github.io/`;
+return`全員同じ人生{d.getMonth()+1}/${d.getDate()}（${D.pref}）\n🚶${arrows}🏠\nhttps://1day1life-jp.github.io/`;
 }
 /* =========================================================
 人生新聞
@@ -623,7 +623,7 @@ $('#s-paper').innerHTML=`
 <div class="hist" id="hist"></div>
 </div>
 </div>
-<p class="foot">一日一人生</p>`;
+<p class="foot">全員同じ人生</p>`;
 show('s-paper');
 // 似顔絵
 const pc=$('#portrait').getContext('2d');
